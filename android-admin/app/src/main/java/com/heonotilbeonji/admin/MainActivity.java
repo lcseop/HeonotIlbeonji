@@ -577,14 +577,15 @@ public final class MainActivity extends Activity {
     }
 
     private void showSettings() {
-        String[] choices = {"알림 설정", "서버 주소 설정", "업데이트 확인", "로그아웃", "사이드 패널", "잠금 화면 위젯"};
+        String[] choices = {"알림 설정", "서버 주소 설정", "업데이트 확인", "로그아웃", "사이드 패널", "잠금 화면 위젯", "접수 확인 문자 설정"};
         new AlertDialog.Builder(this).setTitle("관리자 설정").setItems(choices, (dialog, which) -> {
             if (which == 0) requestAlerts();
             else if (which == 1) editServerUrl();
             else if (which == 2) updater.check(true);
             else if (which == 3) confirmLogout();
             else if (which == 4) showEdgeSettings();
-            else showLockWidgetHelp();
+            else if (which == 5) showLockWidgetHelp();
+            else SmsTemplateSettings.open(this);
         }).setNegativeButton("닫기", null).show();
     }
 
@@ -1197,7 +1198,7 @@ public final class MainActivity extends Activity {
             catch (ActivityNotFoundException error) { Toast.makeText(this, "연락처 앱을 찾지 못했습니다.", Toast.LENGTH_SHORT).show(); }
         });
         sms.setOnClickListener(view -> {
-            try { startActivity(PickupSms.draft(item)); }
+            try { startActivity(PickupSms.draft(this, item)); }
             catch (IllegalArgumentException error) { Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show(); }
             catch (ActivityNotFoundException error) { Toast.makeText(this, "문자 메시지 앱을 찾지 못했습니다.", Toast.LENGTH_LONG).show(); }
         });
