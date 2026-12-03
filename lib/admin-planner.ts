@@ -1,3 +1,4 @@
+import { acceptedPickupTimes } from './pickup-times.ts';
 import { ensureTables, type NewPickup } from './admin.ts';
 
 export function validPlannerDate(value: unknown): value is string {
@@ -36,7 +37,7 @@ export function parseManualPickup(data: Record<string, unknown>): NewPickup | nu
   fields.phone = fields.phone.replace(/[\s()-]/g, '').replace(/^\+82/, '0');
   if (!fields.name || !/^0\d{8,10}$/.test(fields.phone) ||
     (fields.date && !validPlannerDate(fields.date)) ||
-    !['시간 협의', '오전', '오후'].includes(fields.timeSlot) ||
+    !acceptedPickupTimes.has(fields.timeSlot) ||
     !['방식 협의', '대면 수거', '비대면 수거'].includes(fields.pickupMethod)) return null;
   return fields as NewPickup;
 }

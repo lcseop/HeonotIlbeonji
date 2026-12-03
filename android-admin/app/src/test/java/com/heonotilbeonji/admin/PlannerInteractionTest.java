@@ -18,6 +18,17 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 35}, qualifiers = "w320dp-h640dp")
 public class PlannerInteractionTest {
+    @Test public void hourlyTimeChoicesKeepOldSelectionWithoutOfferingItForNewRequests() {
+        String[] times = AdminPlanner.pickupTimes("");
+        assertEquals(11, times.length);
+        assertEquals("시간 협의", times[0]);
+        assertEquals("오전 9시", times[1]);
+        assertEquals("오후 12시", times[4]);
+        assertEquals("오후 6시", times[10]);
+        String[] legacy = AdminPlanner.pickupTimes("오후");
+        assertEquals(12, legacy.length);
+        assertEquals("오후", legacy[11]);
+    }
     @Test public void calendarCountsFilterAndLeapDaySelection() throws Exception {
         try (var controller = Robolectric.buildActivity(MainActivity.class).setup()) {
             MainActivity a = controller.get(); Calendar month = AdminPlanner.calendar(); month.set(2028, Calendar.FEBRUARY, 1);

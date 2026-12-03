@@ -1,0 +1,7 @@
+export const hourlyPickupTimes = Array.from({ length: 10 }, (_, index) => {
+  const hour = index + 9;
+  return `${hour < 12 ? '오전' : '오후'} ${hour > 12 ? hour - 12 : hour}시`;
+});
+
+// Existing requests and cached older clients may still carry these labels.
+export const acceptedPickupTimes = new Set([...hourlyPickupTimes, '오전', '오후', '시간 협의']);

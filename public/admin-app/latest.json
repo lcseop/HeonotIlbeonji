@@ -1,9 +1,9 @@
 {
   "packageName": "com.heonotilbeonji.admin",
-  "versionCode": 42,
-  "versionName": "1.4.29",
-  "apkPath": "/admin-app/heonot-admin-1.4.29.apk",
-  "sha256": "2b713597a7d123e00e44dd0cb3ad2baced255bb0ab6f091f3dcd0544bf5ce7c2",
-  "size": 4258413,
-  "releaseNotes": "설정에서 대면·비대면 접수 확인 문자 문구 편집, 자동 날짜·요일·성함과 미리보기 지원"
+  "versionCode": 43,
+  "versionName": "1.4.30",
+  "apkPath": "/admin-app/heonot-admin-1.4.30.apk",
+  "sha256": "ce8f4ebb778ec348312caf7998c6ad68cad14657d9ac45e31f4c724e90da9440",
+  "size": 4258419,
+  "releaseNotes": "희망 시간으로 명칭 변경, 오전 9시부터 오후 6시까지 1시간 단위 선택"
 }

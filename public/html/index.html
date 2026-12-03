@@ -189,7 +189,7 @@
         <div class="form-row"><label>성함<input type="text" name="name" maxlength="40" autocomplete="name" placeholder="홍길동" required></label><label>연락처<input type="tel" name="phone" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000" required></label></div>
         <label>수거 주소<input type="text" name="address" maxlength="150" autocomplete="street-address" placeholder="예: ○○지역 ○○마을 ○○동 ○○호" required></label>
         <div class="form-row"><label>예상 수거량<select name="amount" required><option value="">선택해 주세요</option><option>20~30kg</option><option>30kg 이상</option><option>기타 품목 상담</option><option>수거량 확인 필요</option></select></label><label>희망 날짜<span class="pickup-date-control"><input type="date" name="date" aria-describedby="pickupDateHint" required><span class="pickup-date-value" aria-hidden="true"></span></span><small class="pickup-field-hint" id="pickupDateHint">내일부터 30일 이내 · 월~토 선택 가능</small></label></div>
-        <div class="form-row"><label>희망 시간대<select name="timeSlot" required><option value="">선택해 주세요</option><option>오전</option><option>오후</option><option>시간 협의</option></select></label><label>수거 방식<select name="pickupMethod" required><option value="">선택해 주세요</option><option>대면 수거</option><option value="비대면 수거">비대면 수거 - 권장</option></select></label></div>
+        <div class="form-row"><label>희망 시간<select name="timeSlot" required><option value="">선택해 주세요</option><option>오전 9시</option><option>오전 10시</option><option>오전 11시</option><option>오후 12시</option><option>오후 1시</option><option>오후 2시</option><option>오후 3시</option><option>오후 4시</option><option>오후 5시</option><option>오후 6시</option></select></label><label>수거 방식<select name="pickupMethod" required><option value="">선택해 주세요</option><option>대면 수거</option><option value="비대면 수거">비대면 수거 - 권장</option></select></label></div>
         <fieldset id="contactlessFields" class="contactless-fields" hidden disabled>
           <legend>비대면 수거 정보 <small>선택 입력</small></legend>
           <label>공동현관 출입 안내<input name="entryCode" type="text" autocomplete="off" maxlength="150" placeholder="예: 종 누르고 1235 눌러주세요"></label>
@@ -244,7 +244,7 @@
       <h2 id="modalTitle">개인정보 수집·이용 안내</h2>
       <p>1번지는 수거 상담, 방문 일정 조율, 수거 서비스 제공 및 고객의 상담·수거 이력 관리를 위해 아래와 같이 개인정보를 수집·이용합니다.</p>
       <section><h3>1. 수집하는 개인정보</h3><p>성함, 연락처, 수거 주소. 비대면 수거 시 공동현관 출입 안내, 예금주, 은행, 계좌번호를 선택적으로 입력할 수 있습니다. 이 정보는 출입 및 정산 확인에 사용하며, 공동현관 출입 안내는 수거 완료 처리 시 삭제합니다.</p></section>
-      <section><h3>2. 수거 신청 및 상담 정보</h3><p>예상 수거량, 희망 날짜·시간대, 수거 방식, 문의 내용, 상담 및 수거 관련 메모, 상담·방문·수거 이력</p></section>
+      <section><h3>2. 수거 신청 및 상담 정보</h3><p>예상 수거량, 희망 날짜·시간, 수거 방식, 문의 내용, 상담 및 수거 관련 메모, 상담·방문·수거 이력</p></section>
       <section><h3>3. 수집·이용 목적</h3><p>수거 상담 및 방문 일정 조율, 수거 서비스 제공, 재상담 및 재이용 고객 확인, 이전 상담·수거 이력 및 고객 요청사항 확인</p></section>
       <section><h3>4. 보유·이용 기간</h3><p>마지막 상담 또는 수거일로부터 10년간 보관한 후 파기합니다. 다만, 관계 법령에 따라 별도의 보존 의무가 있는 경우에는 해당 법령에서 정한 기간 동안 보관합니다.</p></section>
       <section><h3>5. 동의 거부 권리 및 불이익</h3><p>개인정보 수집·이용에 대한 동의를 거부할 권리가 있습니다. 다만, 성함, 연락처 및 수거 주소는 수거 상담 및 서비스 제공에 필요한 정보이므로 동의하지 않을 경우 온라인 수거 신청을 이용하실 수 없습니다.</p></section>

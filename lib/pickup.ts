@@ -1,7 +1,8 @@
+import { acceptedPickupTimes } from './pickup-times.ts';
 type Environment = Record<string, string | undefined>;
 type Pickup = { name: string; phone: string; address: string; amount: string; date: string; timeSlot: string; pickupMethod: string; message: string };
 const amounts = new Set(['20~30kg', '30kg 이상', '기타 품목 상담', '수거량 확인 필요']);
-const timeSlots = new Set(['오전', '오후', '시간 협의']);
+const timeSlots = acceptedPickupTimes;
 const pickupMethods = new Set(['대면 수거', '비대면 수거']);
 const unavailable = '현재 온라인 접수가 어렵습니다. 010-4880-8259로 전화해 주세요.';
 const uncertain = '문자 접수 결과를 확인하지 못했습니다. 중복 신청하지 마시고 010-4880-8259로 접수 여부를 확인해 주세요.';
@@ -25,7 +26,7 @@ function settings(env: Environment) {
 
 export function validatePickup(data: Record<string, unknown>, now: Date): { pickup: Pickup; error?: never } | { pickup?: never; error: { field: string; message: string } } {
   const limits = { name: 40, phone: 20, address: 150, amount: 15, date: 10, timeSlot: 15, pickupMethod: 15, message: 350 };
-  const titles: Record<string, string> = { name: '성함', phone: '연락처', address: '수거 주소', amount: '예상 수거량', date: '희망 날짜', timeSlot: '희망 시간대', pickupMethod: '수거 방식', message: '문의 내용' };
+  const titles: Record<string, string> = { name: '성함', phone: '연락처', address: '수거 주소', amount: '예상 수거량', date: '희망 날짜', timeSlot: '희망 시간', pickupMethod: '수거 방식', message: '문의 내용' };
   const fail = (field: string, message: string) => ({ error: { field, message } });
   const fields: Record<string, string> = {};
   for (const [key, limit] of Object.entries(limits)) {
@@ -41,7 +42,7 @@ export function validatePickup(data: Record<string, unknown>, now: Date): { pick
   fields.phone = fields.phone.replace(/[\s.()\-\u2010-\u2015]/g, '').replace(/^\+82(?:0)?/, '0');
   if (!/^01[016789]\d{7,8}$/.test(fields.phone)) return fail('phone', '연락처를 휴대폰 번호로 입력해 주세요. 예: 010-1234-5678');
   if (!amounts.has(fields.amount)) return fail('amount', '예상 수거량을 다시 선택해 주세요.');
-  if (!timeSlots.has(fields.timeSlot)) return fail('timeSlot', '희망 시간대를 선택해 주세요.');
+  if (!timeSlots.has(fields.timeSlot)) return fail('timeSlot', '희망 시간를 선택해 주세요.');
   if (!pickupMethods.has(fields.pickupMethod)) return fail('pickupMethod', '대면 또는 비대면 수거 방식을 선택해 주세요.');
   if (data.consent !== true) return fail('consent', '개인정보 수집 및 이용에 동의해 주세요.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.date)) return fail('date', '희망 날짜를 달력에서 다시 선택해 주세요.');
@@ -110,7 +111,7 @@ export async function submitPickup(request: Request, env: Environment, send: typ
     }
   } catch { return reply(503, { message: '자동 입력 방지 확인에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.' }); }
 
-  const text = `[헌옷일번지 수거 신청]\n성함: ${pickup.name}\n연락처: ${pickup.phone}\n주소: ${pickup.address}\n수거량: ${pickup.amount}\n희망일: ${pickup.date}\n희망 시간대: ${pickup.timeSlot}\n수거 방식: ${pickup.pickupMethod}\n문의: ${pickup.message || '없음'}\n※ 상담 후 방문 일정 확정`;
+  const text = `[헌옷일번지 수거 신청]\n성함: ${pickup.name}\n연락처: ${pickup.phone}\n주소: ${pickup.address}\n수거량: ${pickup.amount}\n희망일: ${pickup.date}\n희망 시간: ${pickup.timeSlot}\n수거 방식: ${pickup.pickupMethod}\n문의: ${pickup.message || '없음'}\n※ 상담 후 방문 일정 확정`;
   if (new TextEncoder().encode(text).length > 2000) return reply(400, { message: '주소나 문의 내용을 조금 짧게 적어 주세요.' });
   const date = now.toISOString();
   const salt = crypto.randomUUID().replaceAll('-', '');

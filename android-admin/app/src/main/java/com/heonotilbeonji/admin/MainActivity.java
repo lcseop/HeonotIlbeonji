@@ -1125,7 +1125,7 @@ public final class MainActivity extends Activity {
         body.setPadding(dp(16), dp(4), dp(16), dp(16));
         LinearLayout schedule = detailSection(body, "방문 일정");
         detailLine(schedule, "희망 날짜", RequestSummary.date(item.optString("date")));
-        detailLine(schedule, "희망 시간대", item.optString("timeSlot", "미기재"));
+        detailLine(schedule, "희망 시간", item.optString("timeSlot", "미기재"));
         detailLine(schedule, "수거 방식", item.optString("pickupMethod", "미기재"));
         LinearLayout address = detailSection(body, "연락처 · 수거 장소");
         detailLine(address, "전화번호", phone);

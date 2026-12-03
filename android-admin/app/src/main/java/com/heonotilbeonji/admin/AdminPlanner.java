@@ -32,6 +32,14 @@ import java.util.function.Function;
 
 /** Native admin-only entry and monthly scheduling views. */
 final class AdminPlanner {
+    static String[] pickupTimes(String current) {
+        java.util.ArrayList<String> times = new java.util.ArrayList<>();
+        times.add("시간 협의");
+        for (int hour = 9; hour <= 18; hour++)
+            times.add((hour < 12 ? "오전 " : "오후 ") + (hour > 12 ? hour - 12 : hour) + "시");
+        if ("오전".equals(current) || "오후".equals(current)) times.add(current);
+        return times.toArray(new String[0]);
+    }
     private static final int NAVY = Color.rgb(24, 51, 78), BLUE = Color.rgb(52, 111, 174),
             MUTED = Color.rgb(100, 122, 140), SURFACE = Color.rgb(244, 247, 249), CORAL = Color.rgb(233, 84, 72);
     static Calendar calendar() { return Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul"), Locale.KOREA); }
@@ -194,7 +202,7 @@ final class AdminPlanner {
                 LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(a, 48), 1); if (i > 0) p.leftMargin = dp(a, 6);
                 quick.addView(b, p); b.setOnClickListener(v -> { Calendar c = calendar(); c.add(Calendar.DAY_OF_MONTH, choice); date = choice == 2 ? "" : iso(c); updateDate(); });
             }
-            slot = options(body, "희망 시간대", new String[]{"시간 협의", "오전", "오후"});
+            slot = options(body, "희망 시간", pickupTimes(existing == null ? "" : existing.optString("timeSlot")));
             method = options(body, "수거 방식", new String[]{"방식 협의", "대면 수거", "비대면 수거"});
             amount = options(body, "예상 수거량", new String[]{"수거량 확인 필요", "20~30kg", "30kg 이상", "기타 품목 상담"});
             message = field(body, "상담 내용", "품목, 고객 요청 등을 적어 주세요", true, InputType.TYPE_CLASS_TEXT);
