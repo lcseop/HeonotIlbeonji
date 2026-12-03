@@ -1,9 +1,9 @@
 {
   "packageName": "com.heonotilbeonji.admin",
-  "versionCode": 43,
-  "versionName": "1.4.30",
-  "apkPath": "/admin-app/heonot-admin-1.4.30.apk",
-  "sha256": "ce8f4ebb778ec348312caf7998c6ad68cad14657d9ac45e31f4c724e90da9440",
-  "size": 4258419,
-  "releaseNotes": "희망 시간으로 명칭 변경, 오전 9시부터 오후 6시까지 1시간 단위 선택"
+  "versionCode": 44,
+  "versionName": "1.4.31",
+  "apkPath": "/admin-app/heonot-admin-1.4.31.apk",
+  "sha256": "6784218a8238bb8a0be659af4e15c7827cc8a0433fe84307e977e03d950e00c9",
+  "size": 4258413,
+  "releaseNotes": "희망 시간을 확정 시간으로 자동 입력, 상세 화면에서 시·분 수정"
 }

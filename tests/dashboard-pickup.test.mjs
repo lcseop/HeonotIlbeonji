@@ -73,7 +73,7 @@ test('verified request is saved once without calling Solapi', async () => {
   assert.equal(db.inserted[0][3], '01012345678');
   assert.equal(db.inserted[0][7], '오후');
   assert.equal(db.inserted[0][8], '비대면 수거');
-  assert.equal(db.inserted[0].at(-5), 'naver_ads');
+  assert.equal(db.inserted[0].at(-6), 'naver_ads');
   assert.equal(urls.length, 1);
 });
 

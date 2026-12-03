@@ -17,8 +17,8 @@ android {
         applicationId 'com.heonotilbeonji.admin'
         minSdk 23
         targetSdk 36
-        versionCode 43
-        versionName '1.4.30'
+        versionCode 44
+        versionName '1.4.31'
         buildConfigField 'String', 'API_BASE_URL', '"' + apiBaseUrl + '"'
     }
 

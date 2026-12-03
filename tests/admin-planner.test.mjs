@@ -84,3 +84,17 @@ test('reservation times accept only hour and minute, with bounded note content',
   assert.equal(parseAdminDetails({ reservedTime: '', adminNote: 'x'.repeat(2001) }), null);
   assert.equal(parseAdminDetails({ reservedTime: '', adminNote: '\u0000' }), null);
 });
+
+test('hourly preference initializes confirmed time and administrator edits always take precedence',async()=>{
+ const {db,close}=database();try{
+  const id=crypto.randomUUID();const pickup={...parseManualPickup(input),timeSlot:'오후 3시'};
+  await savePickup(db,pickup,id);assert.equal((await listPickups(db))[0].reservedTime,'15:00');
+  await db.prepare("UPDATE pickup_requests SET reserved_time='' WHERE id=?").bind(id).run();assert.equal((await listPickups(db))[0].reservedTime,'15:00');
+  assert.equal((await db.prepare('SELECT reserved_time FROM pickup_requests WHERE id=?').bind(id).all()).results[0].reserved_time,'');
+  await saveAdminDetails(db,id,{reservedTime:'15:35',adminNote:'방문 조율'});
+  await savePickup(db,pickup,id);let row=(await listPickups(db))[0];assert.equal(row.reservedTime,'15:35');assert.equal(row.timeSlot,'오후 3시');
+  await saveAdminDetails(db,id,{reservedTime:'',adminNote:''});assert.equal((await listPickups(db))[0].reservedTime,'');
+  const legacy=crypto.randomUUID();await savePickup(db,{...pickup,timeSlot:'오후'},legacy);
+  assert.equal((await listPickups(db)).find(r=>r.id===legacy).reservedTime,'');
+ }finally{close();}
+});

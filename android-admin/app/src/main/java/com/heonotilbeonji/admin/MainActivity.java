@@ -793,7 +793,7 @@ public final class MainActivity extends Activity {
             }
             text.addView(visitTime, margins(3, 0));
             if (calendarPage && item.optString("reservedTime").isEmpty())
-                text.addView(label("예약 시간 등록 안됨", 11, MUTED, false), margins(2, 0));
+                text.addView(label("확정 시간 미정", 11, MUTED, false), margins(2, 0));
             row.addView(text, textParams);
             String flag = item.optString("customerFlag");
             if (!flag.isEmpty()) {
@@ -1125,7 +1125,7 @@ public final class MainActivity extends Activity {
         body.setPadding(dp(16), dp(4), dp(16), dp(16));
         LinearLayout schedule = detailSection(body, "방문 일정");
         detailLine(schedule, "희망 날짜", RequestSummary.date(item.optString("date")));
-        detailLine(schedule, "희망 시간", item.optString("timeSlot", "미기재"));
+        detailLine(schedule, "확정 시간", item.optString("reservedTime").isEmpty() ? "미정" : item.optString("reservedTime"));
         detailLine(schedule, "수거 방식", item.optString("pickupMethod", "미기재"));
         LinearLayout address = detailSection(body, "연락처 · 수거 장소");
         detailLine(address, "전화번호", phone);
@@ -1154,9 +1154,8 @@ public final class MainActivity extends Activity {
         detailLine(belongings, "예상 수거량", item.optString("amount"));
         detailLine(belongings, "문의 내용", item.optString("message", "없음"));
         LinearLayout admin = detailSection(body, "관리자 기록");
-        detailLine(admin, "예약 시간", item.optString("reservedTime").isEmpty() ? "등록 안됨" : item.optString("reservedTime"));
         detailLine(admin, "신청서 메모", item.optString("adminNote"));
-        Button manage = AdminPlanner.button(this, "예약 시간 · 메모 수정", BLUE, SURFACE, R.drawable.ic_material_edit);
+        Button manage = AdminPlanner.button(this, "확정 시간 · 메모 수정", BLUE, SURFACE, R.drawable.ic_material_edit);
         admin.addView(manage, margins(12, 0));
         ScrollView detailScroll = new ScrollView(this);
         detailScroll.setFillViewport(false);
@@ -1207,7 +1206,7 @@ public final class MainActivity extends Activity {
         addMemo.setOnClickListener(view -> { dialog.dismiss(); editRequestNote(item); });
         manage.setOnClickListener(view -> { dialog.dismiss(); editRequestNote(item); });
         delete.setOnClickListener(view -> new AlertDialog.Builder(this).setTitle("신청서 삭제")
-                .setMessage(name + " 님의 신청서와 이 신청서의 예약 시간·메모를 삭제할까요? 삭제 후에는 복구할 수 없습니다.")
+                .setMessage(name + " 님의 신청서와 이 신청서의 확정 시간·메모를 삭제할까요? 삭제 후에는 복구할 수 없습니다.")
                 .setNegativeButton("취소", null)
                 .setPositiveButton("삭제", (d, which) -> {
                     dialog.dismiss();

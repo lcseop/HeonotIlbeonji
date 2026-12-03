@@ -23,6 +23,42 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 35}, qualifiers = "w320dp-h640dp")
 public class RequestNotesTest {
+    @Test public void confirmedTimePickerCanSaveAnAdjustedMinute() throws Exception {
+        try (var controller = Robolectric.buildActivity(MainActivity.class).setup()) {
+            MainActivity a = controller.get();
+            JSONObject item = new JSONObject().put("id", "confirmed-time").put("name", "예시")
+                    .put("timeSlot", "오후 3시").put("reservedTime", "15:00");
+            AtomicReference<JSONObject> saved = new AtomicReference<>();
+            RequestNotes.edit(a, item, (data, result) -> { saved.set(data); result.accept(null); });
+            shadowOf(android.os.Looper.getMainLooper()).idle();
+            AlertDialog editor = (AlertDialog) ShadowDialog.getLatestDialog();
+            View button = PlannerInteractionTest.description(editor.getWindow().getDecorView(), "확정 시간 선택");
+            assertNotNull(button);
+            button.performClick();
+            android.app.TimePickerDialog picker = (android.app.TimePickerDialog) ShadowDialog.getLatestDialog();
+            picker.updateTime(16, 20);
+            picker.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertEquals("16:20", ((TextView) button).getText().toString());
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertEquals("16:20", saved.get().getString("reservedTime"));
+            assertEquals("오후 3시", item.getString("timeSlot"));
+        }
+    }
+    @Test public void newManualRequestInitializesTimeAndAdminCanChangeItWithoutChangingPreference() throws Exception {
+        JSONObject create = new JSONObject().put("action", "create").put("requestId", "hourly")
+                .put("name", "예시").put("timeSlot", "오후 3시");
+        JSONArray rows = RequestCache.apply(new JSONArray(), create);
+        assertEquals("15:00", rows.getJSONObject(0).getString("reservedTime"));
+        rows = RequestCache.apply(rows, new JSONObject().put("action", "adminDetails")
+                .put("id", "hourly").put("reservedTime", "15:35").put("adminNote", ""));
+        assertEquals("15:35", rows.getJSONObject(0).getString("reservedTime"));
+        assertEquals("오후 3시", rows.getJSONObject(0).getString("timeSlot"));
+        assertEquals("", RequestNotes.preferredTime("오후"));
+        assertEquals("09:00", RequestNotes.preferredTime("오전 9시"));
+        assertEquals("12:00", RequestNotes.preferredTime("오후 12시"));
+        assertEquals("18:00", RequestNotes.preferredTime("오후 6시"));
+    }
     @Test public void reservationFallbackAndSeparateAdminSave() throws Exception {
         try (var controller = Robolectric.buildActivity(MainActivity.class).setup()) {
             MainActivity a = controller.get();

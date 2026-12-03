@@ -17,6 +17,13 @@ import java.util.Locale;
 
 /** Admin additions remain separate from the customer's submitted fields. */
 final class RequestNotes {
+    static String preferredTime(String slot) {
+        for (int hour = 9; hour <= 18; hour++) {
+            String label = (hour < 12 ? "오전 " : "오후 ") + (hour > 12 ? hour - 12 : hour) + "시";
+            if (label.equals(slot)) return String.format(Locale.KOREA, "%02d:00", hour);
+        }
+        return "";
+    }
     static String calendarTime(JSONObject item) {
         String time = item.optString("reservedTime");
         return time.isEmpty() ? item.optString("timeSlot", "시간 협의") : time;
@@ -26,11 +33,11 @@ final class RequestNotes {
         LinearLayout body = AdminPlanner.column(a);
         body.setPadding(AdminPlanner.dp(a, 20), AdminPlanner.dp(a, 8), AdminPlanner.dp(a, 20), AdminPlanner.dp(a, 16));
         body.addView(AdminPlanner.text(a, item.optString("name") + " 님 · " + RequestSummary.date(item.optString("date")), 15, Color.rgb(24, 51, 78), true));
-        body.addView(AdminPlanner.text(a, "관리자 예약 시간", 13, Color.rgb(100, 122, 140), false), AdminPlanner.space(a, 18));
+        body.addView(AdminPlanner.text(a, "확정 시간", 13, Color.rgb(100, 122, 140), false), AdminPlanner.space(a, 18));
         String[] selected = {item.optString("reservedTime")};
         LinearLayout row = new LinearLayout(a); row.setGravity(Gravity.CENTER_VERTICAL);
         Button time = AdminPlanner.button(a, selected[0].isEmpty() ? "시간 선택" : selected[0], Color.rgb(24, 51, 78), Color.rgb(234, 242, 250), R.drawable.ic_material_schedule);
-        time.setContentDescription("예약 시간 선택"); row.addView(time, new LinearLayout.LayoutParams(0, -2, 1));
+        time.setContentDescription("확정 시간 선택"); row.addView(time, new LinearLayout.LayoutParams(0, -2, 1));
         Button clear = AdminPlanner.button(a, "해제", Color.rgb(100, 122, 140), Color.TRANSPARENT, 0);
         row.addView(clear, new LinearLayout.LayoutParams(AdminPlanner.dp(a, 64), -2)); body.addView(row, AdminPlanner.space(a, 8));
         time.setOnClickListener(v -> {
@@ -38,7 +45,7 @@ final class RequestNotes {
             TimePickerDialog picker = new TimePickerDialog(a, (view, hour, minute) -> {
                 selected[0] = String.format(Locale.KOREA, "%02d:%02d", hour, minute); time.setText(selected[0]);
             }, Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), true);
-            picker.setTitle("예약 시간"); picker.show();
+            picker.setTitle("확정 시간"); picker.show();
         });
         clear.setOnClickListener(v -> { selected[0] = ""; time.setText("시간 선택"); });
         body.addView(AdminPlanner.text(a, "신청서 메모", 13, Color.rgb(100, 122, 140), false), AdminPlanner.space(a, 18));
@@ -49,7 +56,7 @@ final class RequestNotes {
         body.addView(note, AdminPlanner.space(a, 8));
         LinearLayout progress = LoadingTasks.indicator(a, "저장 중…"); body.addView(progress);
         ScrollView scroll = new ScrollView(a); scroll.addView(body);
-        AlertDialog dialog = new AlertDialog.Builder(a).setTitle("예약 시간 · 신청서 메모").setView(scroll)
+        AlertDialog dialog = new AlertDialog.Builder(a).setTitle("확정 시간 · 신청서 메모").setView(scroll)
                 .setNegativeButton("취소", null).setPositiveButton("저장", null).create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             try {

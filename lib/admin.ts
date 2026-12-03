@@ -1,4 +1,5 @@
 import { trafficSources, ensureWebsiteStats, websiteStatStatements } from './website-stats.ts';
+import { preferredPickupTime } from './pickup-times.ts';
 
 export type PickupRecord = {
   id: string;
@@ -109,11 +110,12 @@ export async function savePickup(db: D1Database, pickup: NewPickup, requestId?: 
   const trafficSource = website ? (typeof source === 'string' && (trafficSources as readonly string[]).includes(source) ? source : 'unknown') : 'manual';
   const contactless = website && pickup.pickupMethod === '비대면 수거';
   const insert = db.prepare(`INSERT INTO pickup_requests
-    (id, created_at, name, phone, address, amount, date, time_slot, pickup_method, message, status, last_activity_at, traffic_source, entry_code, account_holder, bank_name, account_number)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`)
+    (id, created_at, name, phone, address, amount, date, time_slot, pickup_method, message, status, last_activity_at, traffic_source, entry_code, account_holder, bank_name, account_number, reserved_time)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`)
     .bind(id, Date.now(), pickup.name, pickup.phone, pickup.address, pickup.amount, pickup.date,
       pickup.timeSlot, pickup.pickupMethod, pickup.message, Date.now(), trafficSource,
-      contactless ? pickup.entryCode ?? '' : '', contactless ? pickup.accountHolder ?? '' : '', contactless ? pickup.bankName ?? '' : '', contactless ? pickup.accountNumber ?? '' : '');
+      contactless ? pickup.entryCode ?? '' : '', contactless ? pickup.accountHolder ?? '' : '', contactless ? pickup.bankName ?? '' : '', contactless ? pickup.accountNumber ?? '' : '',
+      preferredPickupTime(pickup.timeSlot));
   if (website && typeof db.batch === 'function') {
     await ensureWebsiteStats(db);
     // Commit the accepted website request and its anonymous count together.
@@ -133,7 +135,11 @@ export async function listPickups(db: D1Database) {
       THEN '0' || substr(replace(replace(replace(replace(pickup_requests.phone, '-', ''), ' ', ''), '(', ''), ')', ''), 4)
       ELSE replace(replace(replace(replace(pickup_requests.phone, '-', ''), ' ', ''), '(', ''), ')', '') END), '') AS customerFlag
     FROM pickup_requests ORDER BY created_at DESC`).all<PickupRecord>();
-  return result.results;
+  // Older hourly requests receive the same initial value without rewriting stored data.
+  // An administrator's explicit time or prior edit/clear always takes precedence.
+  return result.results.map(row => !row.reservedTime && row.adminNoteUpdatedAt === 0
+    ? { ...row, reservedTime: preferredPickupTime(row.timeSlot) }
+    : row);
 }
 
 export async function getContactlessDetails(db: D1Database, id: string) {
