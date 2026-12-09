@@ -146,6 +146,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        PickupAlerts.ensureChannel(this);
         updater = new AppUpdater(this);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -579,7 +580,7 @@ public final class MainActivity extends Activity {
     private void showSettings() {
         String[] choices = {"알림 설정", "서버 주소 설정", "업데이트 확인", "로그아웃", "사이드 패널", "잠금 화면 위젯", "접수 확인 문자 설정"};
         new AlertDialog.Builder(this).setTitle("관리자 설정").setItems(choices, (dialog, which) -> {
-            if (which == 0) requestAlerts();
+            if (which == 0) showAlertSettings();
             else if (which == 1) editServerUrl();
             else if (which == 2) updater.check(true);
             else if (which == 3) confirmLogout();
@@ -1484,6 +1485,18 @@ public final class MainActivity extends Activity {
                     render();
                     Toast.makeText(this, "서버 주소를 저장했습니다. 다시 로그인해 주세요.", Toast.LENGTH_SHORT).show();
                 }).show();
+    }
+
+    private void showAlertSettings() {
+        requestAlerts();
+        new AlertDialog.Builder(this).setTitle("새 신청 알림")
+                .setMessage("앱을 보고 있지 않을 때도 띵동 소리와 진동으로 알려드립니다. 소리 크기는 휴대폰의 알림 음량을 따릅니다. 무음·방해 금지·알림 차단 상태에서는 소리가 나지 않을 수 있어요.")
+                .setPositiveButton("시험 알림", (dialog, which) -> {
+                    if (!PickupAlerts.notifyRequest(this, true))
+                        Toast.makeText(this, "휴대폰 설정에서 알림을 허용해 주세요.", Toast.LENGTH_LONG).show();
+                })
+                .setNeutralButton("소리 · 알림 설정", (dialog, which) -> startActivity(PickupAlerts.settingsIntent(this)))
+                .setNegativeButton("닫기", null).show();
     }
 
     private void requestAlerts() {
