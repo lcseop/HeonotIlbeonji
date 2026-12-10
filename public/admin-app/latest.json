@@ -1,9 +1,9 @@
 {
   "packageName": "com.heonotilbeonji.admin",
-  "versionCode": 45,
-  "versionName": "1.4.32",
-  "apkPath": "/admin-app/heonot-admin-1.4.32.apk",
-  "sha256": "32503155782e4a39a39fe922bfdbe43be79db83cf7aaf7687594d1fe1bc0d1e2",
-  "size": 4452822,
-  "releaseNotes": "새 신청 전용 띵동 소리·진동, 알림 테스트와 소리 설정 추가"
+  "versionCode": 46,
+  "versionName": "1.4.33",
+  "apkPath": "/admin-app/heonot-admin-1.4.33.apk",
+  "sha256": "a890e5dad86ca7fa86c244867f1db98df1ffbe58ac1b4e86dce84bb62b859ee6",
+  "size": 4452823,
+  "releaseNotes": "30일 자동 로그아웃 제거, 기존 로그인 자동 전환 및 계속 유지"
 }

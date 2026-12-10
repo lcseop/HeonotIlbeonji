@@ -233,6 +233,22 @@ export async function makeSession(secret: string) {
   return `${body}.${await hmac(secret, body)}`;
 }
 
+// Installed administrator clients keep their signed device credential until logout.
+// Keep legacy time-limited sessions separate so expired credentials cannot be revived.
+export async function makeDeviceSession(secret: string) {
+  const body = `device.${crypto.randomUUID()}`;
+  return `${body}.${await hmac(secret, body)}`;
+}
+
+async function validDeviceSession(token: string, secret?: string) {
+  if (!secret || !/^device\.[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}$/.test(token)) return false;
+  const parts = token.split('.');
+  const expected = await hmac(secret, `${parts[0]}.${parts[1]}`);
+  let different = 0;
+  for (let i = 0; i < expected.length; i++) different |= expected.charCodeAt(i) ^ parts[2].charCodeAt(i);
+  return different === 0;
+}
+
 export async function validAdminToken(token: string | undefined, secret?: string) {
   if (!secret) return false;
   if (!token) return false;
@@ -248,7 +264,9 @@ export async function validAdminToken(token: string | undefined, secret?: string
 
 export async function validBearer(request: Request, secret?: string) {
   const header = request.headers.get('authorization');
-  return validAdminToken(header?.startsWith('Bearer ') ? header.slice(7) : undefined, secret);
+  const token = header?.startsWith('Bearer ') ? header.slice(7) : undefined;
+  if (token?.startsWith('device.')) return validDeviceSession(token, secret);
+  return validAdminToken(token, secret);
 }
 
 export function sameOrigin(request: Request) {

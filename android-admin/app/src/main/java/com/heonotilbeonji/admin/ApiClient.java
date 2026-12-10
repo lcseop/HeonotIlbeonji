@@ -20,6 +20,22 @@ final class ApiClient {
     private ApiClient() {}
 
     static JSONObject request(Context context, String method, String path, JSONObject payload, String token) throws Exception {
+        if (token != null && !token.isEmpty() && !token.startsWith("device.")
+                && !path.equals("/api/admin/native-login") && !path.equals("/api/admin/native-session")) {
+            synchronized (ApiClient.class) {
+                android.content.SharedPreferences preferences = context.getSharedPreferences("admin", Context.MODE_PRIVATE);
+                String saved = preferences.getString("session", "");
+                if (saved.startsWith("device.")) token = saved;
+                else if (saved.equals(token)) {
+                    String upgraded = request(context, "POST", "/api/admin/native-session", new JSONObject(), token).getString("token");
+                    if (!upgraded.startsWith("device.")) throw new Exception("로그인 유지 정보를 확인하지 못했습니다.");
+                    // Do not restore a login if the owner logged out during the request.
+                    if (!token.equals(preferences.getString("session", ""))) throw new ApiException(401, "다시 로그인해 주세요.");
+                    preferences.edit().putString("session", upgraded).apply();
+                    token = upgraded;
+                }
+            }
+        }
         String base = context.getSharedPreferences("admin", Context.MODE_PRIVATE)
                 .getString("api_base_url", BuildConfig.API_BASE_URL).replaceAll("/+$", "");
         HttpURLConnection connection = (HttpURLConnection) new URL(base + path).openConnection();

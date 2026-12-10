@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 
 namespace HeonotDesk {
- public sealed class LoginExpired : Exception { public LoginExpired():base("로그인이 만료되었습니다. 다시 로그인해 주세요."){} }
+ public sealed class LoginExpired : Exception { public LoginExpired():base("관리자 연결을 다시 확인해 주세요."){} }
  public static class Json {
   static JavaScriptSerializer Serializer(){return new JavaScriptSerializer{MaxJsonLength=100000000,RecursionLimit=100};}
   public static string Write(object o){return Serializer().Serialize(o);}
@@ -25,9 +25,25 @@ namespace HeonotDesk {
  public sealed class Api : IDisposable {
   public const string Origin="https://1beonji.com";
   readonly HttpClient http;
+  readonly System.Threading.SemaphoreSlim sessionUpgrade=new System.Threading.SemaphoreSlim(1,1);
   public string Token="";
-  public Api(){ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false});http.Timeout=TimeSpan.FromSeconds(25);}
+  public Api(HttpMessageHandler handler=null){ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;http=new HttpClient(handler??new HttpClientHandler{AllowAutoRedirect=false});http.Timeout=TimeSpan.FromSeconds(25);}
   public async Task<Dictionary<string,object>> Call(string path,string method="GET",object payload=null){
+   if(!String.IsNullOrEmpty(Token)&&!Token.StartsWith("device.")&&path!="/api/admin/native-login"&&path!="/api/admin/native-session"){
+    await sessionUpgrade.WaitAsync();
+    try{
+     if(!String.IsNullOrEmpty(Token)&&!Token.StartsWith("device.")){
+      string previous=Token;var result=await CallRaw("/api/admin/native-session","POST",Json.Obj());string upgraded=Json.S(result,"token");
+      if(!upgraded.StartsWith("device."))throw new Exception("로그인 유지 정보를 확인하지 못했습니다.");
+      if(Token!=previous)throw new LoginExpired();
+      if(Session.Load()==previous)Session.Save(upgraded);
+      Token=upgraded;
+     }
+    }finally{sessionUpgrade.Release();}
+   }
+   return await CallRaw(path,method,payload);
+  }
+  async Task<Dictionary<string,object>> CallRaw(string path,string method,object payload){
    using(var request=new HttpRequestMessage(new HttpMethod(method),Origin+path)){
     if(!String.IsNullOrEmpty(Token))request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",Token);
     request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));

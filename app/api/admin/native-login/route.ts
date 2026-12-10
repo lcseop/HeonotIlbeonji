@@ -1,4 +1,4 @@
-import { adminReady, clearLoginFailures, loginAllowed, makeSession, passwordMatches,
+import { adminReady, clearLoginFailures, loginAllowed, makeDeviceSession, passwordMatches,
   privateJson, recordLoginFailure } from '@/lib/admin';
 import { pickupDb, serverSettings } from '@/lib/admin-runtime';
 import { limitedJson } from '@/lib/pickup';
@@ -20,6 +20,6 @@ export async function POST(request: Request) {
       return privateJson({ message: '비밀번호가 올바르지 않습니다.' }, 401);
     }
     await clearLoginFailures(db!, ip);
-    return privateJson({ token: await makeSession(settings.ADMIN_SESSION_SECRET!), expiresInDays: 30 });
+    return privateJson({ token: await makeDeviceSession(settings.ADMIN_SESSION_SECRET!), expiresInDays: null });
   } catch { return privateJson({ message: '로그인에 연결하지 못했습니다.' }, 503); }
 }

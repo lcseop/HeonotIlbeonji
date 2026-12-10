@@ -45,7 +45,7 @@ foreach($taskRef in @('mscorlib','System','System.Core','System.Data','System.Xm
 $taskArgs += '/resource:'+(Join-Path $taskRoot 'src/Shell.xaml')+',Shell.xaml'
 $taskArgs += '/resource:'+$taskLogo+',Logo.png'
 $taskArgs += '/resource:'+$taskIconPath+',App.ico'
-$taskArgs += (Join-Path $taskRoot 'src/Api.cs'),(Join-Path $taskRoot 'src/Main.cs'),(Join-Path $taskRoot 'src/ConnectionTest.cs'),(Join-Path $taskRoot 'src/AppVersion.cs'),(Join-Path $taskRoot 'src/DesktopUpdater.cs'),(Join-Path $taskRoot 'src/UpdateTests.cs')
+$taskArgs += (Join-Path $taskRoot 'src/Api.cs'),(Join-Path $taskRoot 'src/Main.cs'),(Join-Path $taskRoot 'src/ConnectionTest.cs'),(Join-Path $taskRoot 'src/AppVersion.cs'),(Join-Path $taskRoot 'src/DesktopUpdater.cs'),(Join-Path $taskRoot 'src/UpdateTests.cs'),(Join-Path $taskRoot 'src/SessionTests.cs')
 & $taskCompiler @taskArgs
 if($LASTEXITCODE -ne 0){throw '관리자 프로그램 빌드 실패'}
 Copy-Item -LiteralPath (Join-Path $taskRoot 'src/App.config') -Destination (Join-Path $taskOut 'HeonotDesk.exe.config') -Force
