@@ -793,6 +793,13 @@ public final class MainActivity extends Activity {
                 visitTime.setContentDescription(visitTime.getText() + " · " + pickupMethod);
             }
             text.addView(visitTime, margins(3, 0));
+            if (!calendarPage) {
+                TextView addressPreview = label(RequestSummary.address(item.optString("address")), 12, MUTED, false);
+                addressPreview.setTag("request-address-preview");
+                addressPreview.setSingleLine(true);
+                addressPreview.setEllipsize(TextUtils.TruncateAt.END);
+                text.addView(addressPreview, margins(3, 0));
+            }
             if (calendarPage && item.optString("reservedTime").isEmpty())
                 text.addView(label("확정 시간 미정", 11, MUTED, false), margins(2, 0));
             row.addView(text, textParams);
@@ -867,6 +874,8 @@ public final class MainActivity extends Activity {
     private void setRequestSummary(LinearLayout card, TextView name, ImageView arrow,
                                    LinearLayout summary, TextView details, boolean expanded) {
         summary.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        View addressPreview = card.findViewWithTag("request-address-preview");
+        if (addressPreview != null) addressPreview.setVisibility(expanded ? View.GONE : View.VISIBLE);
         details.setVisibility(expanded ? View.VISIBLE : View.GONE);
         name.setTextSize(expanded ? 18 : 16);
         arrow.setRotation(expanded ? 180 : 0);

@@ -1,9 +1,9 @@
 {
   "packageName": "com.heonotilbeonji.admin",
-  "versionCode": 46,
-  "versionName": "1.4.33",
-  "apkPath": "/admin-app/heonot-admin-1.4.33.apk",
-  "sha256": "a890e5dad86ca7fa86c244867f1db98df1ffbe58ac1b4e86dce84bb62b859ee6",
-  "size": 4452823,
-  "releaseNotes": "30일 자동 로그아웃 제거, 기존 로그인 자동 전환 및 계속 유지"
+  "versionCode": 47,
+  "versionName": "1.4.34",
+  "apkPath": "/admin-app/heonot-admin-1.4.34.apk",
+  "sha256": "7367b81ee88dca0d476fd6194a6f13b8b035fb17ad62a43efe7f984dca7e2bca",
+  "size": 4452828,
+  "releaseNotes": "신청서 목록의 날짜 아래에 주소 앞부분을 한 줄로 표시"
 }
